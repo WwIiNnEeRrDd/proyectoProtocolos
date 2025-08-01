@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Dashboard de Red</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+    <header>
+        <h1>Dashboard de Red</h1>
+    </header>
+
+    <main>
+        <!-- Interfaces -->
+        <section class="card">
+            <h2>Interfaces</h2>
+            <table class="interfaces-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Estado</th>
+                        <th>IPv4</th>
+                        <th>IPv6</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for intf in interfaces %}
+                    <tr>
+                        <td>{{ intf.name }}</td>
+                        <td class="{{ 'enabled' if intf.enabled else 'disabled' }}">
+                            {{ '🟢 Habilitada' if intf.enabled else '🔴 Deshabilitada' }}
+                        </td>
+                        <td>{{ intf.ipv4 }}</td>
+                        <td>{{ intf.ipv6 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Estado de Conexión OSPF -->
+        <section class="card">
+            <h2>Estado de Conexión OSPF</h2>
+            <table class="interfaces-table">
+                <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>OSPFv2</td>
+                        <td class="{{ 'enabled' if '🟢' in ospf_status else 'disabled' }}">{{ ospf_status }}</td>
+                    </tr>
+                    <tr>
+                        <td>OSPFv3</td>
+                        <td class="{{ 'enabled' if '🟢' in ospfv3_status else 'disabled' }}">{{ ospfv3_status }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Vecinos OSPFv2 -->
+        <section class="card">
+            <h2>Vecinos OSPFv2</h2>
+            {% if ospf_instances %}
+                {% for inst in ospf_instances %}
+                <div class="ospf-instance">
+                    <p><strong>Protocolo:</strong> {{ inst.protocol }}</p>
+                    <p><strong>Router ID:</strong> {{ inst.router_id }}</p>
+                    <p><strong>Process ID:</strong> {{ inst.process_id }}</p>
+                    <p><strong>Área:</strong> {{ inst.area_id }}</p>
+
+                    {% if inst.interfaces %}
+                    <h3>Interfaces</h3>
+                    <table class="interfaces-table">
+                        <thead>
+                            <tr>
+                                <th>Interfaz</th>
+                                <th>Estado</th>
+                                <th>Vecino ID</th>
+                                <th>IP Vecino</th>
+                                <th>Estado Vecino</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for iface in inst.interfaces %}
+                            <tr>
+                                <td>{{ iface.name }}</td>
+                                <td>{{ iface.state }}</td>
+                                <td>{{ iface.neighbor_id }}</td>
+                                <td>{{ iface.neighbor_ip }}</td>
+                                <td>{{ iface.neighbor_state }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                        <p>No hay vecinos configurados para esta instancia.</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No se encontraron datos de vecinos OSPFv2.</p>
+            {% endif %}
+        </section>
+
+        <!-- Vecinos OSPFv3 -->
+        <section class="card">
+            <h2>Vecinos OSPFv3</h2>
+            {% if ospfv3_neighbors %}
+            <table class="interfaces-table">
+                <thead>
+                    <tr>
+                        <th>Neighbor ID</th>
+                        <th>Estado</th>
+                        <th>Dead Time</th>
+                        <th>Interfaz</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for neighbor in ospfv3_neighbors %}
+                    <tr>
+                        <td>{{ neighbor.neighbor_id }}</td>
+                        <td>{{ neighbor.state }}</td>
+                        <td>{{ neighbor.dead_time }}</td>
+                        <td>{{ neighbor.interface }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No se encontraron vecinos OSPFv3.</p>
+            {% endif %}
+        </section>
+
+        <!-- Rutas OSPFv2 -->
+        <section class="card">
+            <h2>Rutas OSPFv2</h2>
+            {% if ospfv2_routes %}
+            <table class="interfaces-table">
+                <thead>
+                    <tr>
+                        <th>Prefijo</th>
+                        <th>Vía</th>
+                        <th>Interface</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for route in ospfv2_routes %}
+                    <tr>
+                        <td>{{ route.prefix }}</td>
+                        <td>{{ route.via }}</td>
+                        <td>{{ route.interface }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No se encontraron rutas OSPFv2.</p>
+            {% endif %}
+        </section>
+
+        <!-- Rutas OSPFv3 -->
+        <section class="card">
+            <h2>Rutas OSPFv3</h2>
+            {% if ospfv3_routes %}
+            <table class="interfaces-table">
+                <thead>
+                    <tr>
+                        <th>Prefijo</th>
+                        <th>Vía</th>
+                        <th>Interface</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for route in ospfv3_routes %}
+                    <tr>
+                        <td>{{ route.prefix }}</td>
+                        <td>{{ route.via }}</td>
+                        <td>{{ route.interface }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No se encontraron rutas OSPFv3.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
